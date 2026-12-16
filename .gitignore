@@ -19,4 +19,5 @@ dbt_project/dbt_packages/
 .DS_Store
 
 #dashboard 
-dashboard/*.pbix.env
+dashboard/*.pbix
+.env
