@@ -3,3 +3,7 @@ requests
 python-dotenv
 google-cloud-bigquery
 db-dtypes
+pandas-gbq
+dbt-core 
+dbt-bigquerydbt-core
+dbt-bigquery

@@ -12,7 +12,7 @@ venv/
 
 # dbt
 dbt_project/target/
-dbt_project/logs/
+logs/
 dbt_project/dbt_packages/
 
 # OS
