@@ -39,7 +39,7 @@ def load_csv_to_bq(csv_path, table_name):
 
     table_ref = f"{PROJECT_ID}.{DATASET_ID}.{table_name}"
 
-    job_config = bigquery.Load.Job.Config(
+    job_config = bigquery.LoadJobConfig(
         write_disposition = "WRITE_TRUNCATE",
         autodetect=True,
     )
