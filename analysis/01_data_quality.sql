@@ -224,3 +224,17 @@ select
 from `dbt_dev.fact_fundamentals`
 where ticker = 'COTY'
 order by period_ending;
+
+
+--Nul checks fundamentals
+select 
+countif( total_revenue is null) nullRevenue,
+countif( net_income is null) nullIncome,
+countif(total_assets is null) nullAssets,
+countif(total_liabilities is null) nullLiabilities,
+countif(total_equity is null) nullEquity,
+countif(total_assets <=0) as belowZeroAssets,
+countif(total_equity =0) zeroEquity,
+countif(total_liabilities =0) zeroliabilities,
+count(*) total_count 
+from `dbt_dev.fact_fundamentals` 
