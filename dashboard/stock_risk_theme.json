@@ -1,0 +1,16 @@
+{
+  "name": "Stock Risk",
+  "dataColors": [
+    "#4E79A7", "#A0CBE8", "#F28E2B", "#E15759", "#76B7B2", "#59A14F",
+    "#B07AA1", "#EDC948", "#9C755F", "#BAB0AC", "#2F6B5E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#14213D",
+  "tableAccent": "#2563EB",
+  "textClasses": {
+    "label": { "fontFace": "Segoe UI" },
+    "callout": { "fontFace": "Segoe UI" },
+    "title": { "fontFace": "Segoe UI" },
+    "header": { "fontFace": "Segoe UI" }
+  }
+}

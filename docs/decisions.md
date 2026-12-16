@@ -98,3 +98,13 @@ For most January to May year-ends the derived year is one lower than the source 
 
 - Coverage: 8 tickers have fewer than 4 fundamentals rows. Six are 2015 listings (CSRA, HPE, PYPL, QRVO, WRK, NAVI). AVGO and MYL have full price history but only 2 years of fundamentals, and I haven't explained that.
 - Fundamentals are at most 4 annual observations per company, so they suit cross-section comparisons better than per-company trends.
+
+## Rebuilding after BigQuery sandbox expiry
+
+The project runs on the BigQuery sandbox, which deletes tables after 60 days. To rebuild everything:
+
+1. `python extract/bulk_loader.py` (reloads raw prices, fundamentals, securities)
+2. `python extract/api_extractor.py` (appends the latest API quotes)
+3. From `dbt_project/`: `dbt seed`, `dbt run`, `dbt test`
+
+If a model fails with a sandbox expiration error, delete the old table in the console and rerun `dbt run`.
