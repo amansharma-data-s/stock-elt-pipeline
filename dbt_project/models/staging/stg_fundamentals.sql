@@ -57,6 +57,42 @@ Sales_General_and_Admin_ as sg_and_a,
         Estimated_Shares_Outstanding as estimated_shares_outstanding
 
     from source
+),
+
+-- Data-quality logic. The source fiscal_year is unreliable (173 nulls, one value of 1215,
+-- repeated labels, mixed conventions for Jan-May year-ends), so a consistent year is derived
+-- from period_ending: the year of the period end, minus 1 if it ends in January to May.
+classified as (
+    select
+        * except (fiscal_year),
+
+        fiscal_year as fiscal_year_source,
+
+        case
+            when extract(month from period_ending) <= 5
+                then extract(year from period_ending) - 1
+            else extract(year from period_ending)
+        end as fiscal_year_clean,
+
+        -- First matching condition wins.
+        case
+            when period_ending is null
+                then 'null_period_ending'
+            when period_ending < date '2012-01-01'
+              or period_ending > date '2017-01-31'
+                then 'period_out_of_range'
+            when fiscal_year is null
+                then 'null_source_year'
+            when fiscal_year not between 2012 and 2017
+                then 'invalid_source_year'
+        end as dq_issue
+    from renamed
 )
 
-select * from renamed
+select
+    *,
+    -- Only rows whose period cannot be trusted are unusable. A null or invalid source
+    -- year does not matter, because fiscal_year_clean comes from period_ending.
+    (dq_issue is null
+     or dq_issue in ('null_source_year', 'invalid_source_year')) as is_usable
+from classified
