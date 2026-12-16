@@ -17,6 +17,13 @@ models:
               arguments:
                 to: ref('dim_company')
                 field: ticker
+      - name: fiscal_year_clean
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2011, 2012, 2013, 2014, 2015, 2016]
+                quote: false
 
   - name: fact_daily_prices
     columns:

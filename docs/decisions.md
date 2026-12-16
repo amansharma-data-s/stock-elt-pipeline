@@ -44,25 +44,57 @@ Impossible values: no high below low, no non-positive prices, no nulls.
 Zero volume: 21 rows have zero volume, with open = high = low = close = the previous day's close (17 are CHTR in 2010, the rest CB, SNI and VRTX). These are carried-forward prices, and their return is exactly 0 by construction.
 Decision: leave them in and note the limitation. They are 0.0025% of rows, so tail and volatility statistics are barely affected, but volume-based measures and CHTR's 2010 volatility would be.
 Limit: "market days" comes from my own table, so a day missing for every ticker at once would not show up. I still need to compare 1,762 with the real NYSE trading-day count for 2010 to 2016.
-Decided (not built yet): derive fiscal_year_clean from period_ending
-Problem
+## Decided and built: derive fiscal_year_clean from period_ending
+
+### Problem
 
 fact_fundamentals.fiscal_year (1,781 rows) has four separate problems:
 
-173 nulls: 107 with a 2016 period end (about half of those rows), 61 in 2012 to 2015, and 5 others (COTY and one ILMN row).
-One invalid value: 1215 (IPG, period ending 2015-12-31, looks like "12/15").
-Five repeated labels: on consecutive December 31 year-ends the label repeats the previous year's (EIX 2013, ANTM 2014, R 2014, RCL 2015, SE 2015). This looks like a copy-down error.
-Mixed conventions for year-ends in January to May: the source labels some companies by the calendar year the period ends in (SIG, ULTA, QRVO) and others by the year most of it fell in (ILMN).
-Decision
-Derive fiscal_year_clean from period_ending (always filled): the year of the period end, minus 1 if the month is 1 to 5. Keep the original fiscal_year for traceability.
-Planned tests: not null, a sensible range (2012 to 2016), and no ticker with the same derived year twice. The last one holds on the current data (no duplicates).
-Why not use the source label
+- 173 nulls: 107 with a 2016 period end (about half of those rows), 61 in 2012 to 2015, and 5 others (COTY and one ILMN row).
+- One invalid value: 1215 (IPG, period ending 2015-12-31, looks like "12/15").
+- Five repeated labels: on consecutive December 31 year-ends the label repeats the previous year's (EIX 2013, ANTM 2014, R 2014, RCL 2015, SE 2015). This looks like a copy-down error.
+- Mixed conventions for year-ends in January to May: the source labels some companies by the calendar year the period ends in (SIG, ULTA, QRVO) and others by the year most of it fell in (ILMN).
+
+### Decision
+
+- stg_fundamentals derives fiscal_year_clean from period_ending: the year of the period end, minus 1 if the month is 1 to 5. The source column is kept as fiscal_year_source.
+- Period ends run from 2012-01 to 2017-01, so the derived years run from 2011 to 2016. (My earlier plan said 2012 to 2016, which was wrong.)
+- stg_fundamentals keeps all 1,781 rows and adds dq_issue (first match wins) and is_usable.
+- fact_fundamentals keeps only is_usable rows: 1,777.
+
+| dq_issue | rows | usable |
+|---|---|---|
+| none (clean) | 1,607 | yes |
+| null_source_year | 169 | yes |
+| invalid_source_year | 1 | yes |
+| period_out_of_range | 4 | no |
+
+A null or invalid source year does not make a row unusable, because fiscal_year_clean does not use it. Only an untrustworthy period_ending does.
+
+### COTY
+
+The four period_out_of_range rows are COTY's (period endings 2003, 2004, 2006, 2007). The amounts don't look like Coty's (revenue from 1.6 million to 99.6 million, net income negative every year). My hypothesis is data from a different entity under the same ticker, not verified. They are excluded from the mart and stay visible in staging.
+
+### Tests
+
+- not_null and accepted_values (2011 to 2016) on fact_fundamentals.fiscal_year_clean.
+- Singular test assert_fiscal_year_unique_per_ticker (no ticker has the same derived year twice). It passes.
+- 6 unit tests on stg_fundamentals (staging_schema.yml): May and June boundary, January, and each dq_issue value.
+
+### Why not use the source label
+
 Four separate problems, each with evidence, and the rule gives every company one convention (a period ending in February 2013 is mostly 2012 activity).
-Weakness
+
+### Weakness
+
 For most January to May year-ends the derived year is one lower than the source label (for example a fiscal year ending March 2014 becomes 2013, while the company calls it fiscal 2014). The rule is consistent, but it is not each company's own naming.
-Open
-Where it lives: the staging model or the mart.
-COTY: four rows with period endings in 2003, 2004, 2006 and 2007 and amounts that don't look like Coty's (revenue from 1.6 million to 99.6 million, net income negative every year). Hypothesis: data from a different entity under the same ticker. Decide whether to exclude or flag them, and whether to add a test that period_ending falls in 2012 to 2017.
-Coverage: 8 tickers have fewer than 4 fundamentals rows. Six are 2015 listings (CSRA, HPE, PYPL, QRVO, WRK, NAVI). AVGO and MYL have full price history but only 2 years of fundamentals, and I haven't explained that.
-Fundamentals are at most 4 annual observations per company, so they suit cross-section comparisons better than per-company trends.
-Still to check: null counts on the key fundamentals columns, and the accounting equation (assets = liabilities + equity).
+
+### Checked: nulls and the accounting equation
+
+- No nulls in the key columns (revenue, net income, assets, liabilities, equity).
+- 13 rows are more than 1% off on assets = liabilities + equity, with constant gaps by company. assert_balance_sheet_balances warns on them (warn above 0, error above 50). I left them in.
+
+### Open
+
+- Coverage: 8 tickers have fewer than 4 fundamentals rows. Six are 2015 listings (CSRA, HPE, PYPL, QRVO, WRK, NAVI). AVGO and MYL have full price history but only 2 years of fundamentals, and I haven't explained that.
+- Fundamentals are at most 4 annual observations per company, so they suit cross-section comparisons better than per-company trends.

@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_fundamentals
+
+unit_tests:
+  - name: fiscal_year_clean_may_period_end
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows:
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2014-05-31', For_Year: 2013}
+    expect:
+      rows:
+        - {ticker: 'TEST', fiscal_year_clean: 2013, dq_issue: null}
+    
+  - name: fiscal_year_clean_june_period_end
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows:
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2014-06-30', For_Year: 2014}
+    expect:
+      rows:
+        - {ticker: 'TEST', fiscal_year_clean: 2014, dq_issue: null}
+  - name: fiscal_year_clean_january_period_end
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows:
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2015-01-31', For_Year: 2014}
+    expect:
+      rows:
+        - {ticker: 'TEST', fiscal_year_clean: 2014, dq_issue: null}
+
+  - name: null_source_year
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows: 
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2014-12-31', For_Year: null}
+    expect:
+      rows: 
+        - {ticker: 'TEST', fiscal_year_clean: 2014, dq_issue: 'null_source_year'}
+  - name: invalid_source_year
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows: 
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2014-12-31', For_Year: 1215}
+    expect:
+      rows: 
+        - {ticker: 'TEST', fiscal_year_clean: 2014, dq_issue: 'invalid_source_year'}
+  - name: period_out_of_range
+    model: stg_fundamentals
+    given:
+      - input: source('raw', 'fundamentals')
+        rows: 
+          - {Ticker_Symbol: 'TEST', Period_Ending: '2018-03-31', For_Year: 2017}
+    expect:
+      rows: 
+        - {ticker: 'TEST', fiscal_year_clean: 2017, dq_issue: 'period_out_of_range'}
+  

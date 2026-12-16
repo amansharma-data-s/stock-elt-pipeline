@@ -1,6 +1,6 @@
 {{ config(severity='error', warn_if='>0', error_if='>50') }}
 
--- Accounting equation: total_assets should equal total_liabilities + total_equity.
+-- Accounting equation: total_assets should  total_liabilities + total_equity.
 -- A gap above 1% of assets is flagged. 13 of 1,781 rows exceed 1% today
 -- (AAL, PCAR, CHK, WHR, LRCX): items that appear in neither liabilities nor equity,
 -- such as non-controlling interest. Warn on any, stop the build above 50.
