@@ -53,3 +53,62 @@ models:
       - name: is_suspect_return
         data_tests:
           - not_null
+    
+
+  - name: agg_stock_risk
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - unique
+
+
+  - name: agg_sector_risk
+    columns:
+      - name: sector
+        data_tests:
+          - not_null
+          - unique
+
+
+  - name: agg_rolling_volatility
+    columns:
+      - name: sector
+        data_tests:
+          - not_null
+      - name: trading_date
+        data_tests:
+          - not_null
+      - name: vol_60d
+        data_tests:
+          - not_null
+
+  - name: agg_sector_correlation
+    columns:
+      - name: sector_a
+        data_tests:
+          - not_null
+      - name: sector_b
+        data_tests:
+          - not_null
+      - name: corr_all
+        data_tests:
+          - not_null
+
+
+  - name: agg_low_vol_quintiles
+    columns:
+      - name: quintile
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+  - name: agg_fundamentals_correlation
+    columns:
+      - name: scenario
+        data_tests:
+          - not_null
+          - unique
