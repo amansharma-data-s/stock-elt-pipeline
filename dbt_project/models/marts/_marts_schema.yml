@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_company
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fact_fundamentals
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: ticker
+
+  - name: fact_daily_prices
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: ticker
+      - name: trading_date
+        data_tests:
+          - not_null
