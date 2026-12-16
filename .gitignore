@@ -1,0 +1,19 @@
+# Data files (raw CSVs, too large/unnecessary for git)
+data/*.csv
+
+# Secrets — API keys, GCP service account credentials
+config/*.env
+config/*.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+
+# OS
+.DS_Store
