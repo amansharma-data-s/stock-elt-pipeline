@@ -30,3 +30,19 @@ models:
       - name: trading_date
         data_tests:
           - not_null
+
+  - name: fact_daily_returns
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: ticker
+      - name: trading_date
+        data_tests:
+          - not_null
+      - name: is_suspect_return
+        data_tests:
+          - not_null

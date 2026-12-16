@@ -1,0 +1,10 @@
+ticker,trading_date,event_type
+UAA,2012-07-10,split
+UAA,2014-04-15,split
+UAA,2016-04-08,share_class_dividend
+EXPE,2011-12-21,spin_off_reverse_split
+MDLZ,2012-10-02,spin_off
+WY,2010-07-20,special_dividend
+ARNC,2016-10-06,reverse_split
+EVHC,2016-12-02,merger
+JCI,2012-10-01,split
