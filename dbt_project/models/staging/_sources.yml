@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    database: stock-elt-pipeline
+    schema: raw
+    tables:
+      - name: prices
+      - name: fundamentals
+      - name: securities
+      - name: api_prices
