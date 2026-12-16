@@ -83,4 +83,6 @@ def append_to_bigquery(df):
 if __name__ == "__main__":
     df = fetch_all_quotes()
     print(df)
+    if df.empty:
+        raise SystemExit("No quotes fetched from Alpha Vantage, failing so the pipeline can retry.")
     append_to_bigquery(df)
